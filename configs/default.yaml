@@ -1,0 +1,45 @@
+# Experimental condition of the paper's runs. Read by the gateway (SVH_CONFIG) and the runners.
+# Paths are relative to the repository root.
+
+condition_id: auditmap-release
+
+model:
+  # Used when Codex sends no output cap; models in SVH_LOCAL_MODELS are clamped to SVH_LOCAL_MAX_TOKENS.
+  max_tokens: 128000
+  thinking: model-controlled
+
+cogmap:
+  enabled: false             # --cogmap turns it on
+  root: data/vsi/cogmap
+  bootstrap_anchors: 6
+  inject: false              # attach the map image to every request; released runs inject text instead
+
+frames:
+  max_long_edge: 640         # VSI-Bench native resolution
+  format: jpeg
+  jpeg_quality: 90
+
+budgets:
+  # Per question, enforced by the gateway; one forced final answer when any is spent.
+  max_tool_calls: 240
+  max_wall_clock_seconds: 10800
+  max_raw_tokens: 16000000
+  max_billed_equivalent_tokens: 16000000
+  image_eviction_turns: 2    # full-resolution images kept for the last N assistant turns
+  image_eviction_chunk: 4    # turns between eviction moves, keeping the prompt prefix cacheable
+
+benchmark:
+  name: VSI-Bench
+  dev_subset_seed: 20260821
+  harness_manifest: data/vsi/vsi-5video-balanced.json
+
+tools:
+  # Codex cannot disable its native tools, so the gateway withholds every tool not listed here.
+  # An empty allowlist silently leaves the model with no tools.
+  responses_allowed_namespaces: [mcp__svh_frames]
+  responses_allowed_tools: []
+
+# Pi3X weights are CC BY-NC 4.0 (non-commercial).
+geometry:
+  recon_root: data/vsi/recon
+  model: Pi3X (yyfz233/Pi3X)

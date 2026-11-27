@@ -1,0 +1,37 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "auditmap"
+version = "1.0.0"
+description = "AuditMap: self-auditing spatial video agents with a persistent map"
+readme = "README.md"
+license = { text = "Apache-2.0" }
+requires-python = ">=3.10"
+dependencies = [
+  "numpy>=1.26",
+  "scipy>=1.11",
+  "pillow>=10",
+  "opencv-python-headless>=4.9",
+  "mcp>=1.0",
+  "fastapi>=0.110",
+  "uvicorn>=0.29",
+  "httpx>=0.27",
+  "pyyaml>=6",
+]
+
+[project.optional-dependencies]
+# Benchmark preparation (Hugging Face downloads, parquet, lossless MindCube videos).
+data = ["huggingface_hub>=0.24", "pyarrow>=15", "imageio-ffmpeg>=0.5"]
+# Reconstruction cache; install Pi3 (the `pi3` package) and accept the Pi3X license separately.
+recon = ["torch>=2.4"]
+# The SFT pipeline, pinned to the versions that trained AuditMap-9B. The export step also needs vllm==0.18.0.
+sft = ["torch==2.10.0", "transformers==5.3.0", "deepspeed==0.19.6", "accelerate==1.13.0"]
+dev = ["pytest>=8"]
+
+[tool.setuptools.packages.find]
+include = ["svh*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests", "data_prep", "sft"]
